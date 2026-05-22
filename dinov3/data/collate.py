@@ -47,11 +47,9 @@ def collate_data_and_cast(
         prob_max = probs[i + 1]
         mask = torch.BoolTensor(mask_generator(int(N * prob_max)))
         if random_circular_shift:  # apply le random circular shift to
-            shift_x, shift_y = (
-                random.randint(0, mask.shape[0] - 1),
-                random.randint(0, mask.shape[1] - 1),
-            )
-            mask = torch.roll(mask, (shift_x, shift_y), (0, 1))
+            shifts = tuple(random.randint(0, dim - 1) for dim in mask.shape)
+            dims = tuple(range(mask.ndim))
+            mask = torch.roll(mask, shifts, dims)
         masks_list.append(mask)
         upperbound += int(N * prob_max)
     for _ in range(n_samples_masked, B):

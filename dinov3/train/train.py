@@ -29,6 +29,7 @@ from dinov3.checkpointer import (
 from dinov3.configs import setup_config, setup_job, setup_multidistillation
 from dinov3.data import (
     MaskingGenerator,
+    MaskingGenerator3d,
     SamplerType,
     collate_data_and_cast,
     make_data_loader,
@@ -78,6 +79,12 @@ For python-based LazyConfig, use "path.key=value".
         default="./local_dino",
         type=str,
         help="Path to save logs and checkpoints.",
+    )
+    parser.add_argument(
+        "--cache-dir",
+        default=None,
+        type=str,
+        help="Path to cache directory for 3D dataset preprocessing cache.",
     )
     parser.add_argument("--seed", default=0, type=int, help="RNG seed")
     parser.add_argument(
@@ -273,11 +280,18 @@ def build_data_loader_from_cfg(
     # Collate function
     img_size = cfg.crops.global_crops_size
     patch_size = int(cfg.student.patch_size * cfg.crops.teacher_to_student_resolution_scale)
-    n_tokens = (img_size // patch_size) ** 2
-    mask_generator = MaskingGenerator(
-        input_size=(img_size // patch_size, img_size // patch_size),
-        max_num_patches=0.5 * img_size // patch_size * img_size // patch_size,
-    )
+    
+    if hasattr(cfg.crops, "is_3d") and cfg.crops.is_3d:
+        n_tokens = (img_size // patch_size) ** 3
+        mask_generator = MaskingGenerator3d(
+            input_size=(img_size // patch_size, img_size // patch_size, img_size // patch_size),
+        )
+    else:
+        n_tokens = (img_size // patch_size) ** 2
+        mask_generator = MaskingGenerator(
+            input_size=(img_size // patch_size, img_size // patch_size),
+            max_num_patches=0.5 * img_size // patch_size * img_size // patch_size,
+        )
 
     if cfg.multidistillation.enabled:
         assert cfg.multidistillation.global_batch_size % distributed.get_subgroup_size() == 0
@@ -306,10 +320,20 @@ def build_data_loader_from_cfg(
     batch_size = dataloader_batch_size_per_gpu
     num_workers = cfg.train.num_workers
     dataset_path = cfg.train.dataset_path
+    is_3d = hasattr(cfg.crops, "is_3d") and cfg.crops.is_3d
+    cache_dir = getattr(cfg.train, "cache_dir", None)
+    if is_3d and cfg.train.cache_dataset and cache_dir is None:
+        cache_dir = os.path.join(cfg.train.output_dir, "monai_cache")
+
     dataset = make_dataset(
         dataset_str=dataset_path,
         transform=model.build_data_augmentation_dino(cfg),
         target_transform=lambda _: (),
+        data_min_axis_size=cfg.train.data_min_axis_size if is_3d else None,
+        cache_dataset=is_3d and cfg.train.cache_dataset,
+        cache_dir=cache_dir,
+        cache_n_trans=4,
+        use_3dino_preprocess=is_3d,
     )
 
     if isinstance(dataset, torch.utils.data.IterableDataset):
@@ -498,7 +522,7 @@ def do_train(cfg, model, resume=False):
                 )
 
         # Reduce total_loss to check for NaNs, reduce metrics for logging
-        total_loss_all_ranks = total_loss.new_empty(distributed.get_subgroup_size())
+        total_loss_all_ranks = total_loss.new_empty((distributed.get_subgroup_size(),))
         torch.distributed.all_gather_into_tensor(
             total_loss_all_ranks,
             total_loss.detach(),
@@ -586,6 +610,10 @@ def main(argv=None):
     else:
         args = get_args_parser().parse_args(argv[1:])
         args.output_dir = sys.argv[1]
+
+    if args.cache_dir:
+        args.opts += [f"train.cache_dir={os.path.realpath(args.cache_dir)}"]
+
     if args.multi_distillation:
         print("performing multidistillation run")
         cfg = setup_multidistillation(args)

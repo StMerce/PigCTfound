@@ -18,6 +18,8 @@ class DINOHead(nn.Module):
         hidden_dim=2048,
         bottleneck_dim=256,
         mlp_bias=True,
+        norm_last_layer=False,
+        force_weight_norm=False,
     ):
         super().__init__()
         nlayers = max(nlayers, 1)
@@ -30,6 +32,11 @@ class DINOHead(nn.Module):
             bias=mlp_bias,
         )
         self.last_layer = nn.Linear(bottleneck_dim, out_dim, bias=False)
+        if norm_last_layer or force_weight_norm:
+            self.last_layer = nn.utils.weight_norm(self.last_layer)
+            self.last_layer.weight_g.data.fill_(1)
+            if norm_last_layer:
+                self.last_layer.weight_g.requires_grad = False
 
     def init_weights(self) -> None:
         self.apply(self._init_weights)

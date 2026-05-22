@@ -37,13 +37,8 @@ def build_model(args, only_teacher=False, img_size=224, device=None):
         vit_kwargs = dict(
             img_size=img_size,
             patch_size=args.patch_size,
-            pos_embed_rope_base=args.pos_embed_rope_base,
-            pos_embed_rope_min_period=args.pos_embed_rope_min_period,
-            pos_embed_rope_max_period=args.pos_embed_rope_max_period,
-            pos_embed_rope_normalize_coords=args.pos_embed_rope_normalize_coords,
-            pos_embed_rope_shift_coords=args.pos_embed_rope_shift_coords,
-            pos_embed_rope_jitter_coords=args.pos_embed_rope_jitter_coords,
-            pos_embed_rope_rescale_coords=args.pos_embed_rope_rescale_coords,
+            in_chans=args.in_chans,
+            ffn_ratio=args.ffn_ratio,
             qkv_bias=args.qkv_bias,
             layerscale_init=args.layerscale,
             norm_layer=args.norm_layer,
@@ -56,6 +51,18 @@ def build_model(args, only_teacher=False, img_size=224, device=None):
             untie_global_and_local_cls_norm=args.untie_global_and_local_cls_norm,
             device=device,
         )
+        if hasattr(args, "pos_embed_type"):
+            vit_kwargs["pos_embed_type"] = args.pos_embed_type
+        if "3d" not in args.arch:
+             vit_kwargs.update(dict(
+                pos_embed_rope_base=args.pos_embed_rope_base,
+                pos_embed_rope_min_period=args.pos_embed_rope_min_period,
+                pos_embed_rope_max_period=args.pos_embed_rope_max_period,
+                pos_embed_rope_normalize_coords=args.pos_embed_rope_normalize_coords,
+                pos_embed_rope_shift_coords=args.pos_embed_rope_shift_coords,
+                pos_embed_rope_jitter_coords=args.pos_embed_rope_jitter_coords,
+                pos_embed_rope_rescale_coords=args.pos_embed_rope_rescale_coords,
+             ))
         teacher = vits.__dict__[args.arch](**vit_kwargs)
         teacher = init_fp8(teacher, args)
         if only_teacher:

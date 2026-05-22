@@ -43,13 +43,18 @@ def apply_scaling_rules_to_cfg(cfg):  # to fix
         # For schedules v2, the scaling rules are applied when building the schedules, the config is not modified
         return cfg
 
+    if "base_lr" in cfg.optim:
+        base_lr = cfg.optim.base_lr
+        cfg.optim.lr = base_lr
+        logger.info(f"Using base_lr to initialize optim.lr before scaling; base: {base_lr}")
+
     if cfg.optim.scaling_rule == "linear_wrt_256":
         old_lr = cfg.optim.lr
         cfg.optim.lr *= cfg.train.batch_size_per_gpu * distributed.get_world_size() / 256.0
         logger.info(f"linear scaling learning rate; old: {old_lr}, new: {cfg.optim.lr}")
     elif cfg.optim.scaling_rule == "sqrt_wrt_1024":
         old_lr = cfg.optim.lr
-        cfg.optim.lr *= 4 * math.sqrt(cfg.train.batch_size_per_gpu * distributed.get_world_size() / 1024.0)
+        cfg.optim.lr *= math.sqrt(cfg.train.batch_size_per_gpu * distributed.get_world_size() / 1024.0)
         logger.info(f"sqrt scaling learning rate; old: {old_lr}, new: {cfg.optim.lr}")
     return cfg
 
@@ -98,11 +103,10 @@ def setup_config(args: DinoV3SetupArgs, strict_cfg=True):
     cfg = get_cfg_from_args(args, strict=strict_cfg)
     # setup distributed, logging, and random seeds
     logger.info("\n".join("%s: %s" % (k, str(v)) for k, v in sorted(dict(vars(args)).items())))
-    # dump config before modifying so it can be reloaded
-    if args.output_dir is not None:
-        write_config(cfg, args.output_dir)
     # modify the config inplace by applying scaling rules
     apply_scaling_rules_to_cfg(cfg)
+    if args.output_dir is not None:
+        write_config(cfg, args.output_dir)
     return cfg
 
 
@@ -164,8 +168,8 @@ def setup_multidistillation(args: DinoV3SetupArgs):
 
     fix_random_seeds(seed + rank)
 
-    write_config(cfg, args.output_dir)
     apply_scaling_rules_to_cfg(cfg)
+    write_config(cfg, args.output_dir)
 
     return cfg
 

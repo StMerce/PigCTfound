@@ -14,7 +14,7 @@ from torch import Tensor, nn
 import dinov3.distributed as distributed
 from dinov3.checkpointer import init_fsdp_model_from_checkpoint
 from dinov3.configs import get_default_config
-from dinov3.data import DataAugmentationDINO
+from dinov3.data import DataAugmentationDINO, DataAugmentationDINO3d
 from dinov3.fsdp.ac_compile_parallelize import ac_compile_parallelize
 from dinov3.layers.dino_head import DINOHead
 from dinov3.loss import DINOLoss, GramLoss, KoLeoLoss, KoLeoLossDistributed, iBOTPatchLoss
@@ -42,6 +42,29 @@ class SSLMetaArch(nn.Module):
 
         # For some reason FULL_SHARD doesn't work
         assert cfg.compute_precision.sharding_strategy == "SHARD_GRAD_OP"
+        assert cfg.train.use_teacher_head, "Current 3D dinov3 path expects `train.use_teacher_head=true`."
+        assert not cfg.train.learn_from_teacher_tokens, (
+            "Current 3D dinov3 path does not support `train.learn_from_teacher_tokens=true`."
+        )
+        assert not cfg.ibot.force_masking_even_with_zero_weight, (
+            "Current 3D dinov3 path does not support `ibot.force_masking_even_with_zero_weight=true`."
+        )
+        if hasattr(cfg.crops, "is_3d") and cfg.crops.is_3d:
+            assert cfg.crops.teacher_to_student_resolution_scale == 1.0, (
+                "Current 3D dinov3 path expects `crops.teacher_to_student_resolution_scale=1.0`."
+            )
+            assert cfg.crops.gram_teacher_crops_size is None, (
+                "Current 3D dinov3 path does not implement separate gram teacher crops."
+            )
+            assert not cfg.crops.gram_teacher_no_distortions, (
+                "Current 3D dinov3 path does not implement `crops.gram_teacher_no_distortions=true`."
+            )
+            assert not cfg.crops.localcrops_subset_of_globalcrops, (
+                "Current 3D dinov3 path does not implement `crops.localcrops_subset_of_globalcrops=true`."
+            )
+            assert not cfg.crops.share_color_jitter, (
+                "Current 3D dinov3 path does not implement `crops.share_color_jitter=true`."
+            )
 
         self.cfg = cfg
 
@@ -76,6 +99,8 @@ class SSLMetaArch(nn.Module):
             hidden_dim=cfg.dino.head_hidden_dim,
             bottleneck_dim=cfg.dino.head_bottleneck_dim,
             nlayers=cfg.dino.head_nlayers,
+            norm_last_layer=cfg.dino.head_norm_last_layer,
+            force_weight_norm=cfg.dino.force_weight_norm,
         )
         student_model_dict["dino_head"] = dino_head_class()
         teacher_model_dict["dino_head"] = dino_head_class()
@@ -120,6 +145,7 @@ class SSLMetaArch(nn.Module):
             hidden_dim=cfg.ibot.head_hidden_dim,
             bottleneck_dim=cfg.ibot.head_bottleneck_dim,
             nlayers=cfg.ibot.head_nlayers,
+            norm_last_layer=cfg.ibot.head_norm_last_layer,
         )
         student_model_dict["ibot_head"] = ibot_head_class()
         teacher_model_dict["ibot_head"] = ibot_head_class()
@@ -438,7 +464,10 @@ class SSLMetaArch(nn.Module):
         teacher_temp,
         n_masked_patches_tensor,
     ):
-        n_crops, B, rgb, H, W = images.shape
+        if len(images.shape) == 6:
+            n_crops, B, rgb, H, W, D = images.shape
+        else:
+            n_crops, B, rgb, H, W = images.shape
         images = images.flatten(0, 1)
 
         backbone_out = self.teacher.backbone(images, is_training=True)
@@ -528,8 +557,15 @@ class SSLMetaArch(nn.Module):
         }
 
     def get_student_output(self, *, global_crops, local_crops, upperbound, masks, mask_indices_list):
-        n_global_crops, B, rgb, H, W = global_crops.shape
-        n_local_crops, B, rgb, H, W = local_crops.shape
+        if len(global_crops.shape) == 6:
+            n_global_crops, B, rgb, H, W, D = global_crops.shape
+        else:
+            n_global_crops, B, rgb, H, W = global_crops.shape
+        
+        if len(local_crops.shape) == 6:
+            n_local_crops, B, rgb, H, W, D = local_crops.shape
+        else:
+            n_local_crops, B, rgb, H, W = local_crops.shape
 
         global_crops = global_crops.flatten(0, 1)
 
@@ -745,6 +781,17 @@ class SSLMetaArch(nn.Module):
             torch._foreach_add_(gramteacher_param_list, teacher_param_list, alpha=1 - m)
 
     def build_data_augmentation_dino(self, cfg):
+        if hasattr(cfg.crops, "is_3d") and cfg.crops.is_3d:
+            return DataAugmentationDINO3d(
+                global_crops_in_slice_scale=cfg.crops.global_crops_in_slice_scale,
+                global_crops_cross_slice_scale=cfg.crops.global_crops_cross_slice_scale,
+                local_crops_in_slice_scale=cfg.crops.local_crops_in_slice_scale,
+                local_crops_cross_slice_scale=cfg.crops.local_crops_cross_slice_scale,
+                local_crops_number=cfg.crops.local_crops_number,
+                global_crops_size=cfg.crops.global_crops_size,
+                local_crops_size=cfg.crops.local_crops_size,
+                horizontal_flips=cfg.crops.horizontal_flips,
+            )
         return DataAugmentationDINO(
             cfg.crops.global_crops_scale,
             cfg.crops.local_crops_scale,

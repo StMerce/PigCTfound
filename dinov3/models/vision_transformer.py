@@ -4,6 +4,7 @@
 # the terms of the DINOv3 License Agreement.
 
 import logging
+import math
 from functools import partial
 from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple, Union
 
@@ -11,7 +12,7 @@ import torch
 import torch.nn.init
 from torch import Tensor, nn
 
-from dinov3.layers import LayerScale, Mlp, PatchEmbed, RMSNorm, RopePositionEmbedding, SelfAttentionBlock, SwiGLUFFN
+from dinov3.layers import LayerScale, Mlp, PatchEmbed, RMSNorm, RopePositionEmbedding, SelfAttentionBlock, SwiGLUFFN, PatchEmbed3d
 from dinov3.utils import named_apply
 
 logger = logging.getLogger("dinov3")
@@ -51,6 +52,8 @@ def init_weights_vit(module: nn.Module, name: str = ""):
     if isinstance(module, LayerScale):
         module.reset_parameters()
     if isinstance(module, PatchEmbed):
+        module.reset_parameters()
+    if isinstance(module, PatchEmbed3d):
         module.reset_parameters()
     if isinstance(module, RMSNorm):
         module.reset_parameters()
@@ -180,7 +183,8 @@ class DinoVisionTransformer(nn.Module):
         self.mask_token = nn.Parameter(torch.empty(1, embed_dim, device=device))
 
     def init_weights(self):
-        self.rope_embed._init_weights()
+        if self.rope_embed is not None:
+            self.rope_embed._init_weights()
         nn.init.normal_(self.cls_token, std=0.02)
         if self.n_storage_tokens > 0:
             nn.init.normal_(self.storage_tokens, std=0.02)
@@ -411,6 +415,265 @@ def vit_7b(patch_size=16, **kwargs):
         depth=40,
         num_heads=32,
         ffn_ratio=3,
+        **kwargs,
+    )
+    return model
+
+class DinoVisionTransformer3d(DinoVisionTransformer):
+    def __init__(
+        self,
+        *,
+        img_size=96,
+        patch_size=16,
+        in_chans=1,
+        pos_embed_type="absolute_3d",
+        embed_dim=768,
+        depth=12,
+        num_heads=12,
+        ffn_ratio=4.0,
+        qkv_bias=True,
+        drop_path_rate=0.0,
+        layerscale_init=None,
+        norm_layer="layernorm",
+        ffn_layer="mlp",
+        ffn_bias=True,
+        proj_bias=True,
+        n_storage_tokens=0,
+        mask_k_bias=False,
+        untie_cls_and_patch_norms=False,
+        untie_global_and_local_cls_norm=False,
+        device=None,
+        **kwargs
+    ):
+        if pos_embed_type not in {"absolute_3d", "absolute"}:
+            raise ValueError(f"Unsupported 3D position embedding type: {pos_embed_type}")
+        super().__init__(
+            img_size=img_size,
+            patch_size=patch_size,
+            in_chans=in_chans,
+            embed_dim=embed_dim,
+            depth=depth,
+            num_heads=num_heads,
+            ffn_ratio=ffn_ratio,
+            qkv_bias=qkv_bias,
+            drop_path_rate=drop_path_rate,
+            layerscale_init=layerscale_init,
+            norm_layer=norm_layer,
+            ffn_layer=ffn_layer,
+            ffn_bias=ffn_bias,
+            proj_bias=proj_bias,
+            n_storage_tokens=n_storage_tokens,
+            mask_k_bias=mask_k_bias,
+            untie_cls_and_patch_norms=untie_cls_and_patch_norms,
+            untie_global_and_local_cls_norm=untie_global_and_local_cls_norm,
+            device=device,
+            **kwargs
+        )
+        
+        self.patch_embed = PatchEmbed3d(
+            img_size=img_size,
+            patch_size=patch_size,
+            in_chans=in_chans,
+            embed_dim=embed_dim,
+            flatten_embedding=False,
+        )
+        
+        num_patches = self.patch_embed.num_patches
+        self.pos_embed = nn.Parameter(torch.zeros(1, num_patches + self.n_storage_tokens + 1, embed_dim, device=device))
+        self.rope_embed = None
+        self.init_weights_3d()
+
+    def init_weights_3d(self):
+        torch.nn.init.trunc_normal_(self.pos_embed, std=0.02)
+
+    def init_weights(self):
+        super().init_weights()
+        self.init_weights_3d()
+
+    def interpolate_pos_encoding(self, x, w, h, d):
+        previous_dtype = x.dtype
+        npatch = x.shape[1] - 1 - self.n_storage_tokens
+        N = self.pos_embed.shape[1] - 1 - self.n_storage_tokens
+        
+        if npatch == N and w == h and w == d:
+            return self.pos_embed
+            
+        pos_embed = self.pos_embed.float()
+        class_pos_embed = pos_embed[:, 0]
+        storage_pos_embed = pos_embed[:, 1 : 1 + self.n_storage_tokens]
+        patch_pos_embed = pos_embed[:, 1 + self.n_storage_tokens :]
+        
+        dim = x.shape[-1]
+        
+        # w, h, d are the target grid sizes (passed from prepare_tokens_with_masks)
+        
+        cbrt_N = math.pow(N, 1/3)
+        # We need to interpolate from the pretrained size (cbrt_N x cbrt_N x cbrt_N) to the current size (w x h x d)
+        
+        patch_pos_embed = nn.functional.interpolate(
+            patch_pos_embed.reshape(1, round(cbrt_N), round(cbrt_N), round(cbrt_N), dim).permute(0, 4, 1, 2, 3),
+            size=(w, h, d), # Directly interpolate to the target size
+            mode="trilinear",
+            align_corners=False, 
+        )
+        patch_pos_embed = patch_pos_embed.permute(0, 2, 3, 4, 1).view(1, -1, dim)
+        
+        if self.n_storage_tokens > 0:
+            return torch.cat((class_pos_embed.unsqueeze(1), storage_pos_embed, patch_pos_embed), dim=1).to(previous_dtype)
+        else:
+            return torch.cat((class_pos_embed.unsqueeze(1), patch_pos_embed), dim=1).to(previous_dtype)
+
+    def prepare_tokens_with_masks(self, x: Tensor, masks=None) -> Tuple[Tensor, Tuple[int]]:
+        x = self.patch_embed(x)
+        B, H, W, D, _ = x.shape
+        x = x.flatten(1, 3)
+
+        if masks is not None:
+            x = torch.where(masks.unsqueeze(-1), self.mask_token.to(x.dtype).unsqueeze(0), x)
+            cls_token = self.cls_token
+        else:
+            cls_token = self.cls_token + 0 * self.mask_token
+            
+        if self.n_storage_tokens > 0:
+            storage_tokens = self.storage_tokens
+        else:
+            storage_tokens = torch.empty(
+                1, 0, cls_token.shape[-1], dtype=cls_token.dtype, device=cls_token.device
+            )
+
+        x = torch.cat(
+            [
+                cls_token.expand(B, -1, -1),
+                storage_tokens.expand(B, -1, -1),
+                x,
+            ],
+            dim=1,
+        )
+        pos_encoding = self.interpolate_pos_encoding(x, H, W, D)
+        # Handle cases where pos_encoding includes class/storage tokens but x does not, or vice versa if needed
+        # But here interpolate_pos_encoding already returns [1, N_all, D], so it should match x's sequence length
+        
+        x = x + pos_encoding
+        return x, (H, W, D)
+
+    def forward_features_list(self, x_list: List[Tensor], masks_list: List[Tensor]) -> List[Dict[str, Tensor]]:
+        x = []
+        for t_x, t_masks in zip(x_list, masks_list):
+            t2_x, hwd_tuple = self.prepare_tokens_with_masks(t_x, t_masks)
+            x.append(t2_x)
+            
+        for _, blk in enumerate(self.blocks):
+            rope_sincos = [None for _ in x]
+            x = blk(x, rope_sincos)
+            
+        all_x = x
+        output = []
+        for idx, (x, masks) in enumerate(zip(all_x, masks_list)):
+             if self.untie_cls_and_patch_norms or self.untie_global_and_local_cls_norm:
+                if self.untie_global_and_local_cls_norm and self.training and idx == 1:
+                    x_norm_cls_reg = self.local_cls_norm(x[:, : self.n_storage_tokens + 1])
+                elif self.untie_cls_and_patch_norms:
+                    x_norm_cls_reg = self.cls_norm(x[:, : self.n_storage_tokens + 1])
+                else:
+                    x_norm_cls_reg = self.norm(x[:, : self.n_storage_tokens + 1])
+                x_norm_patch = self.norm(x[:, self.n_storage_tokens + 1 :])
+             else:
+                x_norm = self.norm(x)
+                x_norm_cls_reg = x_norm[:, : self.n_storage_tokens + 1]
+                x_norm_patch = x_norm[:, self.n_storage_tokens + 1 :]
+             
+             output.append(
+                {
+                    "x_norm_clstoken": x_norm_cls_reg[:, 0],
+                    "x_storage_tokens": x_norm_cls_reg[:, 1:],
+                    "x_norm_patchtokens": x_norm_patch,
+                    "x_prenorm": x,
+                    "masks": masks,
+                }
+            )
+        return output
+        
+    def _get_intermediate_layers_not_chunked(self, x: Tensor, n: int = 1) -> List[Tensor]:
+        x, (H, W, D) = self.prepare_tokens_with_masks(x)
+        output, total_block_len = [], len(self.blocks)
+        blocks_to_take = range(total_block_len - n, total_block_len) if isinstance(n, int) else n
+        for i, blk in enumerate(self.blocks):
+            x = blk(x, None)
+            if i in blocks_to_take:
+                output.append(x)
+        return output
+
+    def get_intermediate_layers(self, x, n=1, reshape=False, return_class_token=False, return_extra_tokens=False, norm=True):
+        outputs = self._get_intermediate_layers_not_chunked(x, n)
+        if norm:
+            outputs_normed = []
+            for out in outputs:
+                if self.untie_cls_and_patch_norms:
+                    x_norm_cls_reg = self.cls_norm(out[:, : self.n_storage_tokens + 1])
+                    x_norm_patch = self.norm(out[:, self.n_storage_tokens + 1 :])
+                    outputs_normed.append(torch.cat((x_norm_cls_reg, x_norm_patch), dim=1))
+                else:
+                    outputs_normed.append(self.norm(out))
+            outputs = outputs_normed
+        class_tokens = [out[:, 0] for out in outputs]
+        extra_tokens = [out[:, 1 : self.n_storage_tokens + 1] for out in outputs]
+        outputs = [out[:, self.n_storage_tokens + 1 :] for out in outputs]
+        if reshape:
+            B, _, h, w, d = x.shape
+            outputs = [
+                out.reshape(B, h // self.patch_size, w // self.patch_size, d // self.patch_size, -1).permute(0, 4, 1, 2, 3).contiguous()
+                for out in outputs
+            ]
+        if not return_class_token and not return_extra_tokens:
+            return tuple(outputs)
+        elif return_class_token and not return_extra_tokens:
+            return tuple(zip(outputs, class_tokens))
+        elif not return_class_token and return_extra_tokens:
+            return tuple(zip(outputs, extra_tokens))
+        elif return_class_token and return_extra_tokens:
+            return tuple(zip(outputs, class_tokens, extra_tokens))
+
+
+def vit_base_3d(patch_size=16, **kwargs):
+    kwargs.setdefault("ffn_ratio", 4)
+    model = DinoVisionTransformer3d(
+        patch_size=patch_size,
+        embed_dim=768,
+        depth=12,
+        num_heads=12,
+        **kwargs,
+    )
+    return model
+
+def vit_large_3d(patch_size=16, **kwargs):
+    kwargs.setdefault("ffn_ratio", 4)
+    model = DinoVisionTransformer3d(
+        patch_size=patch_size,
+        embed_dim=1024,
+        depth=24,
+        num_heads=16,
+        **kwargs,
+    )
+    return model
+
+def vit_small_3d(patch_size=16, **kwargs):
+    kwargs.setdefault("ffn_ratio", 4)
+    model = DinoVisionTransformer3d(
+        patch_size=patch_size,
+        embed_dim=384,
+        depth=12,
+        num_heads=6,
+        **kwargs,
+    )
+    return model
+
+def vit_huge_3d(patch_size=16, **kwargs):
+    kwargs.setdefault("ffn_ratio", 4)
+    model = DinoVisionTransformer3d(
+        patch_size=patch_size,
+        embed_dim=1280,
+        depth=32,
+        num_heads=20,
         **kwargs,
     )
     return model

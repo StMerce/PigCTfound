@@ -1,0 +1,313 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fcfbf7"/>
+      <stop offset="55%" stop-color="#f5f6f2"/>
+      <stop offset="100%" stop-color="#eef3f2"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dcecea"/>
+      <stop offset="100%" stop-color="#bdd5d2"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dde8f2"/>
+      <stop offset="100%" stop-color="#c3d7e8"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5ecd7"/>
+      <stop offset="100%" stop-color="#e8d3a6"/>
+    </linearGradient>
+    <linearGradient id="sage" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#edf2e7"/>
+      <stop offset="100%" stop-color="#d3dfc8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#60777d" flood-opacity="0.14"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 0 L 12 6 L 0 12 z" fill="#5c6f75"/>
+    </marker>
+    <style>
+      .title {
+        font-family: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif;
+        font-size: 34px;
+        font-weight: 700;
+        fill: #19262a;
+      }
+      .subtitle {
+        font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+        font-size: 16px;
+        font-weight: 500;
+        fill: #55686d;
+        letter-spacing: 0.3px;
+      }
+      .section {
+        font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        fill: #233237;
+        letter-spacing: 0.2px;
+      }
+      .boxTitle {
+        font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+        font-size: 21px;
+        font-weight: 700;
+        fill: #1f2d31;
+      }
+      .boxText {
+        font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+        font-size: 15px;
+        font-weight: 500;
+        fill: #42555a;
+      }
+      .small {
+        font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        fill: #62757a;
+      }
+      .tag {
+        font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        fill: #2f4247;
+      }
+      .legend {
+        font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        fill: #43555b;
+      }
+      .panel {
+        fill: #ffffff;
+        stroke: #7c8f93;
+        stroke-width: 1.8;
+        rx: 24;
+        ry: 24;
+      }
+      .dashed {
+        fill: #ffffff;
+        stroke: #879698;
+        stroke-width: 1.8;
+        stroke-dasharray: 8 7;
+        rx: 24;
+        ry: 24;
+      }
+      .capsule {
+        fill: #ffffff;
+        stroke: #8ea1a6;
+        stroke-width: 1.3;
+      }
+      .flow {
+        fill: none;
+        stroke: #5c6f75;
+        stroke-width: 2.7;
+        marker-end: url(#arrow);
+      }
+      .thin {
+        fill: none;
+        stroke: #75888d;
+        stroke-width: 1.8;
+        marker-end: url(#arrow);
+      }
+      .soft {
+        fill: none;
+        stroke: #9caeb2;
+        stroke-width: 1.4;
+      }
+      .accentA { fill: #d8ebe7; }
+      .accentB { fill: #dbe8f3; }
+      .accentC { fill: #f4ead0; }
+      .accentD { fill: #e5efdc; }
+      .strokeA { stroke: #7e9697; stroke-width: 1.3; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="980" fill="url(#bg)"/>
+  <circle cx="1450" cy="116" r="112" fill="#f7f1df" opacity="0.78"/>
+  <circle cx="130" cy="880" r="94" fill="#dfeae6" opacity="0.72"/>
+  <circle cx="1524" cy="846" r="78" fill="#dbe7ee" opacity="0.6"/>
+
+  <text x="92" y="84" class="title">DINOv3 预训练流程中文图形摘要</text>
+  <text x="92" y="116" class="subtitle">基于仓库中的多裁剪增强、学生-教师自监督主干、DINO / iBOT / KoLeo 优化闭环整理；以当前 SSLMetaArch 与 dinov3_vit7b16_pretrain.yaml 为主线</text>
+
+  <g transform="translate(92,148)">
+    <rect x="0" y="0" width="234" height="48" rx="24" fill="#ffffff" stroke="#94a7ab" stroke-width="1.4"/>
+    <circle cx="24" cy="24" r="7" fill="#64828b"/>
+    <text x="42" y="29" class="legend">实线：默认启用的预训练主路径</text>
+  </g>
+  <g transform="translate(344,148)">
+    <rect x="0" y="0" width="214" height="48" rx="24" fill="#ffffff" stroke="#8c999c" stroke-width="1.8" stroke-dasharray="8 7"/>
+    <circle cx="24" cy="24" r="7" fill="#ccb271"/>
+    <text x="42" y="29" class="legend">虚线：可选 Gram 正则支路</text>
+  </g>
+
+  <text x="92" y="246" class="section">1. 数据视图构造</text>
+
+  <g filter="url(#shadow)">
+    <rect x="88" y="274" width="280" height="270" class="panel" fill="#f9fbfb"/>
+    <text x="118" y="316" class="boxTitle">原始训练图像</text>
+    <text x="118" y="342" class="boxText">大规模无标注图像集合</text>
+    <text x="118" y="366" class="small">dataset_path -> 数据加载 -> 预处理</text>
+
+    <g transform="translate(126,396)">
+      <rect x="0" y="18" width="108" height="92" rx="14" class="accentA strokeA"/>
+      <rect x="28" y="0" width="108" height="92" rx="14" class="accentB strokeA"/>
+      <rect x="56" y="22" width="108" height="92" rx="14" class="accentC strokeA"/>
+      <path d="M 20 88 C 44 60, 66 68, 92 42 C 106 28, 120 34, 138 16" class="soft"/>
+      <circle cx="78" cy="62" r="10" fill="#b9d4cf"/>
+      <circle cx="126" cy="48" r="10" fill="#d7d8e9"/>
+      <circle cx="154" cy="86" r="10" fill="#ebd28e"/>
+    </g>
+
+    <text x="118" y="500" class="small">输入既可以走官方 2D 路径，也可被仓库扩展到 3D 版本</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="404" y="274" width="356" height="270" class="panel" fill="url(#blue)"/>
+    <text x="434" y="316" class="boxTitle">多裁剪增强模块</text>
+    <text x="434" y="342" class="boxText">DataAugmentationDINO</text>
+
+    <rect x="434" y="372" width="128" height="60" rx="16" class="capsule"/>
+    <text x="456" y="397" class="boxText">2 个全局视图</text>
+    <text x="456" y="418" class="small">256 px, scale 0.32-1.0</text>
+
+    <rect x="580" y="372" width="134" height="60" rx="16" class="capsule"/>
+    <text x="603" y="397" class="boxText">8 个局部视图</text>
+    <text x="603" y="418" class="small">112 px, scale 0.05-0.32</text>
+
+    <text x="434" y="462" class="boxText">颜色扰动、灰度化、模糊、Solarize、归一化</text>
+    <text x="434" y="488" class="small">两路全局视图使用不同后处理；局部视图单独采样</text>
+    <text x="434" y="512" class="small">配置中 horizontal_flips=false，保留几何一致性</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="796" y="274" width="258" height="270" class="panel" fill="url(#sand)"/>
+    <text x="826" y="316" class="boxTitle">iBOT 掩码采样</text>
+    <text x="826" y="342" class="boxText">MaskingGenerator</text>
+
+    <rect x="826" y="372" width="196" height="52" rx="16" class="capsule"/>
+    <text x="855" y="404" class="boxText">块状随机遮挡 patch</text>
+
+    <text x="826" y="456" class="boxText">掩码比例：10% - 50%</text>
+    <text x="826" y="482" class="boxText">采样概率：50% 样本启用</text>
+    <text x="826" y="508" class="small">仅学生分支的全局 patch 会进入 masked token 学习</text>
+  </g>
+
+  <path d="M 369 409 C 384 409, 389 409, 405 409" class="flow"/>
+  <path d="M 761 409 C 776 409, 780 409, 797 409" class="flow"/>
+
+  <text x="92" y="610" class="section">2. 学生-教师自监督编码</text>
+
+  <g filter="url(#shadow)">
+    <rect x="88" y="636" width="540" height="270" class="panel" fill="url(#teal)"/>
+    <text x="118" y="678" class="boxTitle">教师分支（Teacher / EMA）</text>
+    <text x="118" y="704" class="boxText">仅接收 2 个全局视图，不参与梯度更新</text>
+
+    <rect x="118" y="730" width="152" height="54" rx="16" class="capsule"/>
+    <text x="151" y="762" class="boxText">全局视图 × 2</text>
+
+    <rect x="296" y="720" width="216" height="78" rx="18" fill="#ffffff" stroke="#7f9598" stroke-width="1.4"/>
+    <text x="322" y="748" class="boxText">视觉骨干</text>
+    <text x="322" y="770" class="small">ViT 主干：PatchEmbed + Transformer</text>
+    <text x="322" y="790" class="small">输出 CLS / storage / patch tokens</text>
+
+    <rect x="118" y="822" width="166" height="50" rx="14" class="capsule"/>
+    <text x="152" y="853" class="boxText">DINO Head</text>
+    <rect x="304" y="822" width="166" height="50" rx="14" class="capsule"/>
+    <text x="338" y="853" class="boxText">iBOT Head</text>
+
+    <text x="118" y="892" class="small">经 Sinkhorn-Knopp 与温度缩放后，作为稳定目标分布</text>
+
+    <path d="M 271 757 C 282 757, 286 757, 297 757" class="thin"/>
+    <path d="M 405 799 C 392 810, 381 816, 360 822" class="thin"/>
+    <path d="M 356 799 C 322 812, 244 816, 201 822" class="thin"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="660" y="636" width="596" height="270" class="panel" fill="url(#sage)"/>
+    <text x="690" y="678" class="boxTitle">学生分支（Student）</text>
+    <text x="690" y="704" class="boxText">联合编码全局与局部视图，并对被遮挡 patch 进行预测</text>
+
+    <rect x="690" y="730" width="156" height="54" rx="16" class="capsule"/>
+    <text x="721" y="762" class="boxText">全局视图 × 2</text>
+
+    <rect x="866" y="730" width="156" height="54" rx="16" class="capsule"/>
+    <text x="897" y="762" class="boxText">局部视图 × 8</text>
+
+    <rect x="1042" y="720" width="184" height="78" rx="18" fill="#ffffff" stroke="#7f9598" stroke-width="1.4"/>
+    <text x="1070" y="748" class="boxText">共享视觉骨干</text>
+    <text x="1070" y="770" class="small">一次前向同时处理 global + local</text>
+    <text x="1070" y="790" class="small">全局分支接收 masks</text>
+
+    <rect x="690" y="822" width="166" height="50" rx="14" class="capsule"/>
+    <text x="724" y="853" class="boxText">DINO Head</text>
+    <rect x="878" y="822" width="166" height="50" rx="14" class="capsule"/>
+    <text x="912" y="853" class="boxText">iBOT Head</text>
+    <rect x="1066" y="822" width="160" height="50" rx="14" class="capsule"/>
+    <text x="1094" y="853" class="boxText">CLS 分布拉开</text>
+
+    <text x="690" y="892" class="small">DINO 读取全局 + 局部 CLS；iBOT 仅读取被遮挡的全局 patch；KoLeo 作用于 CLS 表征</text>
+
+    <path d="M 847 757 C 855 757, 857 757, 866 757" class="thin"/>
+    <path d="M 1023 757 C 1032 757, 1034 757, 1043 757" class="thin"/>
+    <path d="M 1116 799 C 1101 811, 993 818, 961 822" class="thin"/>
+    <path d="M 1090 799 C 1018 814, 807 818, 772 822" class="thin"/>
+    <path d="M 1070 799 C 1088 810, 1110 817, 1146 822" class="thin"/>
+  </g>
+
+  <path d="M 925 544 C 925 586, 960 600, 960 636" class="flow"/>
+  <path d="M 570 544 C 500 590, 380 604, 284 636" class="flow"/>
+
+  <text x="92" y="932" class="section">3. 目标函数与参数更新</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1278" y="274" width="238" height="632" class="panel" fill="#fffdf9"/>
+    <text x="1308" y="316" class="boxTitle">优化闭环</text>
+
+    <rect x="1308" y="346" width="178" height="78" rx="18" fill="#f4f8fb" stroke="#87979b" stroke-width="1.3"/>
+    <text x="1336" y="375" class="boxText">DINO 损失</text>
+    <text x="1336" y="398" class="small">教师全局 CLS vs</text>
+    <text x="1336" y="416" class="small">学生全局 / 局部 CLS</text>
+
+    <rect x="1308" y="446" width="178" height="78" rx="18" fill="#fbf7ec" stroke="#87979b" stroke-width="1.3"/>
+    <text x="1336" y="475" class="boxText">iBOT 损失</text>
+    <text x="1336" y="498" class="small">教师 masked patch target</text>
+    <text x="1336" y="516" class="small">监督学生 masked patch</text>
+
+    <rect x="1308" y="546" width="178" height="78" rx="18" fill="#f1f7ef" stroke="#87979b" stroke-width="1.3"/>
+    <text x="1336" y="575" class="boxText">KoLeo 正则</text>
+    <text x="1336" y="598" class="small">鼓励 CLS 嵌入分散</text>
+    <text x="1336" y="616" class="small">改善表征覆盖度</text>
+
+    <rect x="1308" y="650" width="178" height="72" rx="18" fill="#ffffff" stroke="#7f9498" stroke-width="1.4"/>
+    <text x="1348" y="680" class="boxText">总损失加权求和</text>
+    <text x="1348" y="702" class="small">反向传播仅更新 Student</text>
+
+    <rect x="1308" y="748" width="178" height="86" rx="18" fill="#e7f0f1" stroke="#7f9498" stroke-width="1.4"/>
+    <text x="1340" y="780" class="boxText">教师参数 EMA 更新</text>
+    <text x="1340" y="803" class="small">momentum = 0.994</text>
+    <text x="1340" y="821" class="small">提供更平滑的目标分布</text>
+
+    <path d="M 1397 424 C 1397 434, 1397 437, 1397 446" class="thin"/>
+    <path d="M 1397 524 C 1397 534, 1397 537, 1397 546" class="thin"/>
+    <path d="M 1397 624 C 1397 635, 1397 639, 1397 650" class="thin"/>
+    <path d="M 1397 722 C 1397 732, 1397 736, 1397 748" class="thin"/>
+  </g>
+
+  <path d="M 628 760 C 842 760, 1034 386, 1309 386" class="flow"/>
+  <path d="M 1256 768 C 1274 768, 1285 768, 1309 768" class="flow"/>
+
+  <g filter="url(#shadow)">
+    <rect x="940" y="120" width="526" height="116" class="dashed"/>
+    <text x="970" y="160" class="boxTitle">可选扩展：Gram 正则</text>
+    <text x="970" y="188" class="boxText">当 gram.use_loss=true 时，可引入额外教师或 EMA 教师，对 patch 表征施加结构一致性约束</text>
+    <text x="970" y="212" class="small">默认配置关闭，因此不纳入主训练闭环；图中保留虚线以反映仓库真实实现能力</text>
+  </g>
+  <path d="M 1110 236 C 1072 310, 1072 468, 1110 636" class="thin"/>
+
+  <g transform="translate(94,932)">
+    <rect x="0" y="0" width="206" height="28" rx="14" fill="#ffffff" stroke="#9aacb0" stroke-width="1.2"/>
+    <text x="16" y="19" class="tag">输出为 SVG，可直接继续编辑</text>
+  </g>
+</svg>

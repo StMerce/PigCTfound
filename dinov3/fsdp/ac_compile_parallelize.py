@@ -144,7 +144,7 @@ def ac_compile_parallelize(
         raise NotImplementedError
 
     from dinov3.models.convnext import ConvNeXt
-    from dinov3.models.vision_transformer import DinoVisionTransformer
+    from dinov3.models.vision_transformer import DinoVisionTransformer, DinoVisionTransformer3d
 
     # FSDP utils for each architecture type
     ARCH_TYPE_MAP = {
@@ -154,6 +154,11 @@ def ac_compile_parallelize(
             activation_checkpointing_fn=activation_checkpoint_convnext,
         ),
         DinoVisionTransformer: dict(
+            compile_fn=compile_transformer,
+            fsdp_fn=fsdp_transformer,
+            activation_checkpointing_fn=activation_checkpoint_transformer,
+        ),
+        DinoVisionTransformer3d: dict(
             compile_fn=compile_transformer,
             fsdp_fn=fsdp_transformer,
             activation_checkpointing_fn=activation_checkpoint_transformer,

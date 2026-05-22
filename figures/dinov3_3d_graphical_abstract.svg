@@ -1,0 +1,293 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fcfcfa"/>
+      <stop offset="100%" stop-color="#f4f7f7"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dcecf2"/>
+      <stop offset="100%" stop-color="#b8d5df"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e4efe9"/>
+      <stop offset="100%" stop-color="#c5ddd1"/>
+    </linearGradient>
+    <linearGradient id="sandGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6edd9"/>
+      <stop offset="100%" stop-color="#ead5a2"/>
+    </linearGradient>
+    <linearGradient id="grayGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7f8f8"/>
+      <stop offset="100%" stop-color="#e4e8e8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#6b7f86" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#55676d"/>
+    </marker>
+    <style>
+      .title {
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 34px;
+        font-weight: 700;
+        fill: #182226;
+      }
+      .subtitle {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 500;
+        fill: #56686d;
+        letter-spacing: 0.4px;
+      }
+      .section {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        fill: #213238;
+        letter-spacing: 0.3px;
+      }
+      .boxTitle {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 19px;
+        font-weight: 700;
+        fill: #1f2b2f;
+      }
+      .boxText {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 15px;
+        font-weight: 500;
+        fill: #43555a;
+      }
+      .smallText {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        fill: #607277;
+      }
+      .legendText {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        fill: #415257;
+      }
+      .capsule {
+        fill: #ffffff;
+        stroke: #90a8ae;
+        stroke-width: 1.4;
+      }
+      .solidBox {
+        stroke: #778c92;
+        stroke-width: 1.8;
+        rx: 24;
+        ry: 24;
+      }
+      .proposedBox {
+        fill: #ffffff;
+        stroke: #7f8d90;
+        stroke-width: 2.1;
+        stroke-dasharray: 9 7;
+        rx: 22;
+        ry: 22;
+      }
+      .flow {
+        stroke: #55676d;
+        stroke-width: 2.6;
+        fill: none;
+        marker-end: url(#arrow);
+      }
+      .thinFlow {
+        stroke: #6e8084;
+        stroke-width: 1.8;
+        fill: none;
+        marker-end: url(#arrow);
+      }
+      .softLine {
+        stroke: #90a4a9;
+        stroke-width: 1.5;
+        fill: none;
+      }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="980" fill="url(#bgGrad)"/>
+
+  <text x="92" y="84" class="title">DINOv3 3D Pretraining and Planned Readout Heads</text>
+  <text x="92" y="116" class="subtitle">Graphical abstract style schematic for the current 3D pretraining path in <tspan font-style="italic">dinov3</tspan> and the proposed editable output branches</text>
+
+  <g transform="translate(92,145)">
+    <rect x="0" y="0" width="210" height="48" rx="24" fill="#ffffff" stroke="#95a9ae" stroke-width="1.4"/>
+    <circle cx="24" cy="24" r="7" fill="#5d7f8b"/>
+    <text x="42" y="29" class="legendText">Solid outline: existing pretraining path</text>
+  </g>
+  <g transform="translate(328,145)">
+    <rect x="0" y="0" width="255" height="48" rx="24" fill="#ffffff" stroke="#8b9799" stroke-width="2" stroke-dasharray="9 7"/>
+    <circle cx="24" cy="24" r="7" fill="#d2b56e"/>
+    <text x="42" y="29" class="legendText">Dashed outline: proposed additions</text>
+  </g>
+
+  <text x="92" y="245" class="section">3D Input and Multi-crop Pretraining</text>
+
+  <g filter="url(#shadow)">
+    <rect x="88" y="272" width="270" height="248" rx="24" ry="24" class="solidBox" fill="url(#grayGrad)"/>
+    <text x="118" y="314" class="boxTitle">3D medical volume</text>
+    <text x="118" y="338" class="boxText">single-channel CT / MRI stack</text>
+
+    <g transform="translate(132,372)">
+      <rect x="42" y="0" width="116" height="88" rx="12" fill="#d8e5e7" stroke="#7e9498" stroke-width="1.4"/>
+      <rect x="21" y="20" width="116" height="88" rx="12" fill="#c4d8dc" stroke="#789095" stroke-width="1.4"/>
+      <rect x="0" y="40" width="116" height="88" rx="12" fill="#a9c6cd" stroke="#70898f" stroke-width="1.4"/>
+      <line x1="18" y1="79" x2="98" y2="79" class="softLine"/>
+      <line x1="35" y1="57" x2="113" y2="57" class="softLine"/>
+      <line x1="57" y1="23" x2="134" y2="23" class="softLine"/>
+    </g>
+
+    <text x="118" y="485" class="smallText">Foreground-aware crop + 3D augmentation</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="396" y="272" width="314" height="248" rx="24" ry="24" class="solidBox" fill="url(#blueGrad)"/>
+    <text x="426" y="314" class="boxTitle">3D augmentation module</text>
+    <text x="426" y="338" class="boxText">DataAugmentationDINO3d</text>
+
+    <rect x="428" y="368" width="112" height="56" rx="16" class="capsule"/>
+    <text x="447" y="392" class="boxText">2 global crops</text>
+    <text x="447" y="411" class="smallText">96 cuboids</text>
+
+    <rect x="556" y="368" width="118" height="56" rx="16" class="capsule"/>
+    <text x="574" y="392" class="boxText">8 local crops</text>
+    <text x="573" y="411" class="smallText">48 cuboids</text>
+
+    <text x="428" y="452" class="smallText">flip, rotate, smooth, sharpen, Gibbs noise</text>
+    <text x="428" y="474" class="smallText">teacher / student multi-view inputs for SSL</text>
+  </g>
+
+  <path d="M 359 396 C 375 396, 381 396, 397 396" class="flow"/>
+
+  <g filter="url(#shadow)">
+    <rect x="748" y="232" width="496" height="340" rx="24" ry="24" class="solidBox" fill="url(#greenGrad)"/>
+    <text x="778" y="274" class="boxTitle">DINOv3 3D backbone</text>
+    <text x="778" y="300" class="boxText">vit_large_3d / DinoVisionTransformer3d</text>
+
+    <rect x="778" y="330" width="182" height="76" rx="18" fill="#ffffff" stroke="#7a8f93" stroke-width="1.5"/>
+    <text x="804" y="357" class="boxText">PatchEmbed3d</text>
+    <text x="804" y="378" class="smallText">volume to 3D patch tokens</text>
+    <text x="804" y="397" class="smallText">patch grid embedding</text>
+
+    <rect x="980" y="330" width="230" height="76" rx="18" fill="#ffffff" stroke="#7a8f93" stroke-width="1.5"/>
+    <text x="1006" y="357" class="boxText">Absolute 3D positional encoding</text>
+    <text x="1006" y="378" class="smallText">trilinear interpolation across grids</text>
+    <text x="1006" y="397" class="smallText">supports variable 3D crop size</text>
+
+    <rect x="778" y="436" width="432" height="94" rx="22" fill="#ffffff" stroke="#7a8f93" stroke-width="1.5"/>
+    <text x="804" y="466" class="boxText">Transformer encoder with CLS + storage tokens + patch tokens</text>
+    <text x="804" y="489" class="smallText">joint forward over global and local crops</text>
+    <text x="804" y="510" class="smallText">outputs: x_norm_clstoken, x_storage_tokens, x_norm_patchtokens</text>
+  </g>
+
+  <path d="M 711 396 C 727 396, 732 396, 749 396" class="flow"/>
+
+  <g filter="url(#shadow)">
+    <rect x="1276" y="232" width="236" height="164" rx="24" ry="24" class="solidBox" fill="url(#sandGrad)"/>
+    <text x="1304" y="274" class="boxTitle">Existing SSL heads</text>
+    <rect x="1304" y="300" width="180" height="42" rx="14" class="capsule"/>
+    <text x="1357" y="326" class="boxText">DINO head</text>
+    <rect x="1304" y="352" width="180" height="42" rx="14" class="capsule"/>
+    <text x="1358" y="378" class="boxText">iBOT head</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1276" y="408" width="236" height="164" class="solidBox" fill="#fffdf7" stroke="#8b9585" stroke-width="1.8" rx="24" ry="24"/>
+    <text x="1306" y="450" class="boxTitle">Pretraining objectives</text>
+    <text x="1306" y="484" class="boxText">image-level DINO loss</text>
+    <text x="1306" y="512" class="boxText">masked patch iBOT loss</text>
+    <text x="1306" y="540" class="smallText">teacher-student SSL over 3D crops</text>
+  </g>
+
+  <path d="M 1245 352 C 1260 352, 1263 352, 1277 352" class="flow"/>
+  <path d="M 1245 478 C 1260 478, 1263 478, 1277 478" class="flow"/>
+
+  <text x="92" y="635" class="section">Planned Readout and Downstream Extensions</text>
+
+  <g filter="url(#shadow)">
+    <rect x="92" y="664" width="354" height="216" rx="22" ry="22" class="proposedBox"/>
+    <text x="122" y="706" class="boxTitle">Proposed 3D segmentation head</text>
+    <text x="122" y="736" class="boxText">reshape patch tokens to 3D feature grid</text>
+    <text x="122" y="762" class="boxText">UNETR-like or decoder-based volumetric segmentation</text>
+    <text x="122" y="788" class="smallText">input: x_norm_patchtokens (+ optional storage tokens)</text>
+    <g transform="translate(120,807)">
+      <rect x="0" y="0" width="86" height="38" rx="10" fill="#eff4f4" stroke="#8a9a9e" stroke-width="1.2"/>
+      <rect x="23" y="10" width="86" height="38" rx="10" fill="#d6e5e7" stroke="#81959a" stroke-width="1.2"/>
+      <rect x="46" y="20" width="86" height="38" rx="10" fill="#bfd5d8" stroke="#799096" stroke-width="1.2"/>
+      <path d="M 170 40 C 190 40, 205 40, 224 40" class="thinFlow"/>
+      <rect x="228" y="8" width="80" height="64" rx="12" fill="#ffffff" stroke="#8a9a9e" stroke-width="1.2"/>
+      <path d="M 243 59 L 243 22 L 291 22 L 291 59" fill="none" stroke="#8a9a9e" stroke-width="1.2"/>
+      <path d="M 251 52 L 251 30 L 284 30 L 284 52" fill="#d7eadf" stroke="#87a291" stroke-width="1.1"/>
+    </g>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="476" y="664" width="292" height="216" rx="22" ry="22" class="proposedBox"/>
+    <text x="506" y="706" class="boxTitle">Proposed 3D MLP head</text>
+    <text x="506" y="736" class="boxText">classification / regression / retrieval</text>
+    <text x="506" y="762" class="boxText">token pooling to compact prediction head</text>
+    <text x="506" y="788" class="smallText">input: CLS token or pooled patch tokens</text>
+    <g transform="translate(508,812)">
+      <rect x="0" y="10" width="90" height="34" rx="10" fill="#ffffff" stroke="#8a9a9e" stroke-width="1.2"/>
+      <text x="23" y="31" class="smallText">CLS</text>
+      <path d="M 92 27 C 110 27, 120 27, 138 27" class="thinFlow"/>
+      <rect x="142" y="0" width="44" height="54" rx="10" fill="#ffffff" stroke="#8a9a9e" stroke-width="1.2"/>
+      <rect x="193" y="0" width="44" height="54" rx="10" fill="#ffffff" stroke="#8a9a9e" stroke-width="1.2"/>
+      <rect x="244" y="0" width="44" height="54" rx="10" fill="#ffffff" stroke="#8a9a9e" stroke-width="1.2"/>
+      <text x="152" y="31" class="smallText">MLP</text>
+      <text x="203" y="31" class="smallText">MLP</text>
+      <text x="254" y="31" class="smallText">MLP</text>
+    </g>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="798" y="664" width="318" height="216" rx="22" ry="22" class="proposedBox"/>
+    <text x="828" y="706" class="boxTitle">Patch-wise embedding export</text>
+    <text x="828" y="736" class="boxText">keep one embedding per 3D patch</text>
+    <text x="828" y="762" class="boxText">for patch clustering, matching, retrieval, heatmaps</text>
+    <text x="828" y="788" class="smallText">direct readout from x_norm_patchtokens</text>
+    <g transform="translate(830,812)">
+      <rect x="0" y="0" width="208" height="58" rx="12" fill="#ffffff" stroke="#8a9a9e" stroke-width="1.2"/>
+      <line x1="52" y1="0" x2="52" y2="58" class="softLine"/>
+      <line x1="104" y1="0" x2="104" y2="58" class="softLine"/>
+      <line x1="156" y1="0" x2="156" y2="58" class="softLine"/>
+      <text x="14" y="33" class="smallText">patch 1</text>
+      <text x="66" y="33" class="smallText">patch 2</text>
+      <text x="118" y="33" class="smallText">patch i</text>
+      <text x="171" y="33" class="smallText">patch n</text>
+    </g>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1146" y="664" width="366" height="216" rx="22" ry="22" class="proposedBox"/>
+    <text x="1176" y="706" class="boxTitle">Direct embedding output</text>
+    <text x="1176" y="736" class="boxText">volume-level embedding for indexing and retrieval</text>
+    <text x="1176" y="762" class="boxText">CLS token, pooled storage tokens, or fused summary</text>
+    <text x="1176" y="788" class="smallText">single vector export without decoder</text>
+    <g transform="translate(1178,812)">
+      <rect x="0" y="7" width="76" height="42" rx="11" fill="#ffffff" stroke="#8a9a9e" stroke-width="1.2"/>
+      <text x="20" y="33" class="smallText">CLS</text>
+      <path d="M 78 28 C 95 28, 106 28, 124 28" class="thinFlow"/>
+      <rect x="128" y="0" width="164" height="56" rx="14" fill="#ffffff" stroke="#8a9a9e" stroke-width="1.2"/>
+      <text x="151" y="23" class="smallText">direct volume embedding</text>
+      <text x="176" y="42" class="smallText">d-dimensional vector</text>
+    </g>
+  </g>
+
+  <path d="M 968 574 C 968 615, 268 615, 268 664" class="flow"/>
+  <path d="M 968 574 C 968 620, 622 620, 622 664" class="flow"/>
+  <path d="M 968 574 C 968 620, 956 620, 956 664" class="flow"/>
+  <path d="M 1030 574 C 1030 620, 1328 620, 1328 664" class="flow"/>
+
+  <g>
+    <rect x="778" y="587" width="304" height="40" rx="18" fill="#ffffff" stroke="#92a6aa" stroke-width="1.2"/>
+    <text x="802" y="613" class="smallText">readout interface: x_norm_patchtokens / x_norm_clstoken / x_storage_tokens</text>
+  </g>
+
+  <text x="92" y="930" class="subtitle">Editable SVG: every block, arrow, and label remains a vector object for Illustrator, Inkscape, Figma import, or direct XML editing.</text>
+</svg>

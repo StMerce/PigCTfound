@@ -10,7 +10,7 @@ from typing import Any, Callable, List, Optional, TypeVar
 import torch
 from torch.utils.data import Sampler
 
-from .datasets import ADE20K, CocoCaptions, ImageNet, ImageNet22k, NYU
+from .datasets import ADE20K, CocoCaptions, ImageNet, ImageNet22k, NYU, Custom3DDataset
 from .samplers import EpochSampler, InfiniteSampler, ShardedInfiniteSampler
 
 logger = logging.getLogger("dinov3")
@@ -72,6 +72,8 @@ def _parse_dataset_str(dataset_str: str):
         class_ = NYU
         if "split" in kwargs:
             kwargs["split"] = NYU.Split[kwargs["split"]]
+    elif name == "Custom3DDataset":
+        class_ = Custom3DDataset
     else:
         raise ValueError(f'Unsupported dataset "{name}"')
 
@@ -84,6 +86,11 @@ def make_dataset(
     transform: Optional[Callable] = None,
     target_transform: Optional[Callable] = None,
     transforms: Optional[Callable] = None,
+    data_min_axis_size: Optional[int] = None,
+    cache_dataset: bool = False,
+    cache_dir: Optional[str] = None,
+    cache_n_trans: int = 4,
+    use_3dino_preprocess: bool = False,
 ):
     """
     Creates a dataset with the specified parameters.
@@ -100,6 +107,13 @@ def make_dataset(
     logger.info(f'using dataset: "{dataset_str}"')
 
     class_, kwargs = _parse_dataset_str(dataset_str)
+    if class_ == Custom3DDataset:
+        kwargs["data_min_axis_size"] = data_min_axis_size
+        kwargs["cache_dataset"] = cache_dataset
+        kwargs["cache_dir"] = cache_dir
+        kwargs["cache_n_trans"] = cache_n_trans
+        kwargs["use_3dino_preprocess"] = use_3dino_preprocess
+
     dataset = class_(transform=transform, target_transform=target_transform, transforms=transforms, **kwargs)
 
     logger.info(f"# of dataset samples: {len(dataset):,d}")
@@ -228,7 +242,7 @@ def make_data_loader(
         sampler=sampler,
         batch_size=batch_size,
         num_workers=num_workers,
-        pin_memory=True,
+        pin_memory=False,
         drop_last=drop_last,
         persistent_workers=persistent_workers,
         collate_fn=collate_fn,
